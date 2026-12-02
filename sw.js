@@ -1,6 +1,6 @@
 // Service Worker：快取應用程式外殼，讓 Web App 可安裝並可離線開啟（MQTT 連線仍需網路）。
 // 更新網頁檔案後，請把 VERSION 加 1，手機才會取得新版。
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = 'transmittance-' + VERSION;
 const ASSETS = ['./', 'index.html', 'css/style.css', 'js/app.js', 'vendor/mqtt.min.js',
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];

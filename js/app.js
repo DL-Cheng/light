@@ -1,5 +1,5 @@
 // 水溶液光穿透率量測：MQTT 即時儀表板
-// 主題：stu/transmittance/<裝置ID>/{status,event,result,battery,cmd}
+// 主題：stu/transmittance/<裝置ID>/{status,event,result,battery,config,cmd}
 (() => {
   const BROKER = "wss://broker.emqx.io:8084/mqtt";   // GitHub Pages 為 HTTPS，需使用 WSS
   const DEFAULT_ID = "Jenny";                         // 須與韌體 DEVICE_ID 相同
@@ -35,6 +35,7 @@
     $("pDev").className = "pill " + (devOnline ? "on" : "bad");
     $("pDev").lastChild.textContent = devOnline ? "裝置在線" : "裝置離線";
     $("bRef").disabled = $("bMeas").disabled = !(client && client.connected && devOnline) || busy;
+    $("bright").disabled = !(client && client.connected && devOnline) || busy;
     if (!devOnline && !busy) $("state").textContent = "等待裝置…";
     renderBattery();
   }
@@ -84,7 +85,7 @@
       clientId: "web-" + Math.random().toString(16).slice(2,10) });
     client.on("connect", () => {
       log("已連上 broker");
-      client.subscribe(["status","event","result","battery"].map(k => `${base}/${k}`), {qos:1});
+      client.subscribe(["status","event","result","battery","config"].map(k => `${base}/${k}`), {qos:1});
       setPills();
     });
     client.on("close", () => { devOnline = false; setPills(); });
@@ -98,7 +99,9 @@
         log("裝置狀態：<b>" + s + "</b>");
         if (devOnline) $("state").textContent = "待機";
       } else if (k === "event") onEvent(j);
-      else if (k === "battery") {
+      else if (k === "config") {
+        if (typeof j.bright === "number") { $("bright").value = j.bright; $("brightVal").textContent = j.bright; }
+      } else if (k === "battery") {
         const wasLow = bat && bat.low;
         bat = j; batAt = Date.now(); renderBattery();
         if (j.low && !wasLow && !pkt.retain) log("電池電量偏低：<b>" + j.pct + "%</b>");
@@ -131,9 +134,16 @@
       busy = false; setSteps(null, CH); setPills();
       $("state").textContent = e.name === "ref" ? "參考值已記錄" : "量測完成";
       log(what + "完成");
+    } else if (e.type === "info") {
+      busy = false; setPills(); setSteps(null, []);
+      if (e.name === "ref_cleared") {
+        CH.forEach(c => { $("t"+c).textContent = "—"; $("a"+c).textContent = "A = —"; $("bar"+c).style.width = "0"; $("d"+c).textContent = ""; $("w"+c).textContent = ""; });
+        $("state").textContent = "亮度已變更，請重新記錄純水參考值";
+        log("燈環亮度已變更，參考值已清除");
+      }
     } else if (e.type === "error") {
       busy = false; setPills(); setSteps(null, []);
-      $("state").textContent = e.name === "no_ref" ? "請先記錄純水參考值" : e.name === "btn_short" ? "按鈕接線異常：GPIO18、19 短路" : "發生錯誤";
+      $("state").textContent = e.name === "no_ref" ? "請先記錄純水參考值" : e.name === "btn_short" ? "按鈕接線異常：REF、MEAS 腳位短路" : "發生錯誤";
       log("錯誤：" + e.name);
     }
   }
@@ -145,6 +155,8 @@
   }
   $("bRef").onclick = () => send("ref");
   $("bMeas").onclick = () => send("meas");
+  $("bright").oninput = () => { $("brightVal").textContent = $("bright").value; };
+  $("bright").onchange = () => send("bright:" + $("bright").value);
   $("bApply").onclick = () => { devId = $("devId").value.trim() || DEFAULT_ID; store.set("devId", devId); connect(); };
 
   // ---- 紀錄 ----

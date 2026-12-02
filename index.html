@@ -19,7 +19,7 @@
 <main class="wrap">
   <header class="top">
     <img src="icons/icon.svg" alt="" class="logo">
-    <div class="ttl"><h1>水溶液穿透率量測</h1><div class="sub">ESP32 · RGB LED · LDR</div></div>
+    <div class="ttl"><h1>水溶液穿透率量測</h1><div class="sub">ESP32 · NeoPixel 燈環 · LDR</div></div>
     <div class="pills">
       <span class="pill" id="pBroker"><i class="dot"></i>Broker</span>
       <span class="pill" id="pDev"><i class="dot"></i>裝置</span>
@@ -67,6 +67,15 @@
       <table id="tbl"><thead><tr><th>#</th><th>時間</th><th>標籤</th><th>T(R)</th><th>T(G)</th><th>T(B)</th><th>A(R)</th><th>A(G)</th><th>A(B)</th></tr></thead><tbody></tbody></table>
     </div>
     <div class="empty" id="empty">尚無資料。先放入純水記錄參考值，再放入樣品量測。</div>
+  </section>
+
+  <section class="card">
+    <div class="lab">燈環亮度</div>
+    <div class="row">
+      <input type="range" id="bright" min="5" max="255" value="150" aria-label="燈環亮度">
+      <b class="brv" id="brightVal">150</b>
+    </div>
+    <div class="sub">放開滑桿後套用，並清除參考值，需重新記錄純水。亮度太高會讓光敏電阻飽和，太低則訊號過弱。</div>
   </section>
 
   <section class="card">

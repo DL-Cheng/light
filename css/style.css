@@ -70,6 +70,8 @@ th,td{padding:6px 7px;border-bottom:1px solid var(--line);white-space:nowrap;tex
 th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
 th{color:var(--muted);font-weight:600}
 .empty{color:var(--muted);font-size:14px;padding:8px 0}
+input[type=range]{flex:1;min-width:0;height:36px;accent-color:var(--accent)}
+.brv{min-width:3ch;text-align:right;font-variant-numeric:tabular-nums;font-size:18px}
 .log{font:12px/1.6 ui-monospace,Consolas,monospace;color:var(--muted);max-height:140px;overflow:auto;margin-top:8px}
 .log b{color:var(--ink)}
 
